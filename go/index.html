@@ -24,16 +24,18 @@
 <small>Yeh affiliate link hai: aap khareedte ho to humein thoda commission mil sakta hai, aapke liye daam wahi rehta hai. Hum sirf clicks ginte hain, aapka naam nahi. <a href="../">Privacy policy</a></small>
 </main>
 <script>
+  // Only these shops: anyone can write an address for this page, so it must never lead to an unknown site under our name.
+  // The same list is in server/src/link-clicks.js (SHOP_HOSTS).
   // The shop's link is in this page's address (u), so it opens even when our computer is off. The button is the link itself, unchanged.
   var COUNT = 'https://drilling-backlight-secluding.ngrok-free.dev/c';
-  var SHOPS = { 'flipkart.com': 'Flipkart', 'fkrt.it': 'Flipkart', 'fkrt.co': 'Flipkart', 'fkrt.cc': 'Flipkart', 'meesho.com': 'Meesho', 'amazon.in': 'Amazon', 'amzn.to': 'Amazon', 'amzn.in': 'Amazon', 'myntra.com': 'Myntra', 'myntr.it': 'Myntra', 'nykaa.com': 'Nykaa', 'ajio.com': 'AJIO' };
+  var SHOPS = { 'flipkart.com': 'Flipkart', 'fkrt.it': 'Flipkart', 'fkrt.co': 'Flipkart', 'fkrt.cc': 'Flipkart', 'meesho.com': 'Meesho', 'amazon.in': 'Amazon', 'amzn.to': 'Amazon', 'amzn.in': 'Amazon', 'myntra.com': 'Myntra', 'myntr.it': 'Myntra', 'nykaa.com': 'Nykaa', 'ajio.com': 'AJIO', 'purplle.com': 'Purplle' };
   var q = new URLSearchParams(location.search), code = q.get('c') || '', to = q.get('u') || '', url = null;
   try { url = new URL(/^https?:\/\//i.test(to) ? to : 'https://' + to); } catch (e) {}
   function tell(kind) { try { if (/^[\w-]{8}$/.test(code)) navigator.sendBeacon(COUNT, kind + ':' + code); } catch (e) {} }
-  if (to && url && url.hostname.indexOf('.') > 0 && !url.username) {
-    var host = url.hostname.replace(/^www\./, ''), shop = Object.keys(SHOPS).filter(function (h) { return host === h || host.slice(-h.length - 1) === '.' + h; })[0];
+  var host = url ? url.hostname.replace(/^www\./, '') : '', shop = Object.keys(SHOPS).filter(function (h) { return host === h || host.slice(-h.length - 1) === '.' + h; })[0];
+  if (shop && !url.username && !url.port) {
     var a = document.getElementById('go');
-    a.href = url.href; a.hidden = false; a.textContent = shop ? SHOPS[shop] + ' par dekhein' : 'Product dekhein';
+    a.href = url.href; a.hidden = false; a.textContent = SHOPS[shop] + ' par dekhein';
     document.getElementById('host').textContent = host;
     a.addEventListener('click', function () { tell('t'); });
     tell('o');
